@@ -2453,6 +2453,16 @@ function openWriteModal(editArticle = null) {
             }
         }
 
+    function readFileAsDataUrl(file) {
+    return new Promise((resolve) => {
+        if (!file) return resolve('');
+        const reader = new FileReader();
+        reader.onload = () => resolve(typeof reader.result === 'string' ? reader.result : '');
+        reader.onerror = () => resolve('');
+        reader.readAsDataURL(file);
+    });
+}
+        
         async function handleSaveArticle(e) {
             e.preventDefault();
 
@@ -2479,24 +2489,31 @@ function openWriteModal(editArticle = null) {
             let pdfName = '';
             let imageUrl = '';
 
-            if (attachedFile.file) {
-                const uploadResult = await uploadFileToSupabaseStorage(attachedFile.file, attachedFile.kind);
-                if (attachedFile.kind === 'pdf') {
-                    pdfName = attachedFile.name;
-                    if (uploadResult.url) {
-                        pdfUrl = uploadResult.url;
-                    } else {
-                        // 버킷 미생성 또는 정책 오류 시에도 현재 세션/로컬에서 열 수 있도록 fallback 제공
-                        pdfUrl = attachedFile.objectUrl || '';
-                        showToast(
-                            `스토리지 업로드 안내: ${uploadResult.error || 'newspaper-pdfs 버킷 정책을 확인해 주세요.'} (현재 화면 미리보기는 유지됩니다)`,
-                            'error'
-                        );
-                    }
-                } else if (attachedFile.kind === 'image') {
-                    imageUrl = uploadResult.url || attachedFile.dataUrl || attachedFile.objectUrl || '';
-                }
-            }
+if (attachedFile.file) {
+    const uploadResult = await uploadFileToSupabaseStorage(attachedFile.file, attachedFile.kind);
+    if (attachedFile.kind === 'pdf') {
+        pdfName = attachedFile.name;
+        if (uploadResult.url) {
+            pdfUrl = uploadResult.url;
+        } else {
+            pdfUrl = attachedFile.objectUrl || '';
+            showToast(
+                `PDF 업로드 실패: ${uploadResult.error || 'Storage 정책 확인 필요'}`,
+                'error'
+            );
+        }
+    } else if (attachedFile.kind === 'image') {
+        if (uploadResult.url) {
+            imageUrl = uploadResult.url;
+        } else {
+            imageUrl = attachedFile.dataUrl || (await readFileAsDataUrl(attachedFile.file)) || attachedFile.objectUrl || '';
+            showToast(
+                `사진 Storage 업로드 실패(${uploadResult.error || '버킷/권한 확인'}) · 이 기기 미리보기로만 표시됩니다`,
+                'error'
+            );
+        }
+    }
+}
 
             if (editingArticleId) {
                 const idx = articles.findIndex((a) => String(a.id) === String(editingArticleId));
