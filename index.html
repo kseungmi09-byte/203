@@ -1174,7 +1174,7 @@
             if (typeof startAutoSync === 'function') startAutoSync();
         });
 
-        const AUTO_SYNC_INTERVAL_MS = 15000;
+const AUTO_SYNC_INTERVAL_MS = 15000;
         let autoSyncTimerId = null;
 
         function startAutoSync() {
@@ -1194,6 +1194,32 @@
                 autoSyncTimerId = null;
             }
         }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            initTheme();
+            setTodayLabel();
+            loadLocalState();
+            renderAuthUI();
+            renderDrawerProfile();
+            prefillAuthorIfLoggedIn();
+            updateNextIssueSuggestion();
+            switchMainView('stand');
+            renderRack();
+            renderCalendarView();
+            populateSettingsForm();
+            setupEventListeners();
+            await syncFromSupabase();
+            startAutoSync();
+        });
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') {
+                syncFromSupabase();
+            }
+        });
+        window.addEventListener('focus', () => {
+            syncFromSupabase();
+        });
 
         
 function startAutoSync() {
