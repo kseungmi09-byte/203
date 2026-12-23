@@ -1157,7 +1157,7 @@
         // =====================================================================
         // 2. 초기화 및 이벤트 바인딩
         // =====================================================================
-        document.addEventListener('DOMContentLoaded', async () => {
+       document.addEventListener('DOMContentLoaded', async () => {
             initTheme();
             setTodayLabel();
             loadLocalState();
@@ -1170,11 +1170,32 @@
             renderCalendarView();
             populateSettingsForm();
             setupEventListeners();
-           await syncFromSupabase();
+            await syncFromSupabase();
+            if (typeof startAutoSync === 'function') startAutoSync();
+        });
 
         const AUTO_SYNC_INTERVAL_MS = 15000;
-let autoSyncTimerId = null;
+        let autoSyncTimerId = null;
 
+        function startAutoSync() {
+            stopAutoSync();
+            autoSyncTimerId = setInterval(() => {
+                const writing = !document.getElementById('write-modal')?.classList.contains('hidden');
+                const authOpen = !document.getElementById('auth-modal')?.classList.contains('hidden');
+                if (document.visibilityState === 'visible' && !writing && !authOpen) {
+                    syncFromSupabase();
+                }
+            }, AUTO_SYNC_INTERVAL_MS);
+        }
+
+        function stopAutoSync() {
+            if (autoSyncTimerId) {
+                clearInterval(autoSyncTimerId);
+                autoSyncTimerId = null;
+            }
+        }
+
+        
 function startAutoSync() {
     stopAutoSync();
     autoSyncTimerId = setInterval(() => {
