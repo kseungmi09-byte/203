@@ -1170,7 +1170,9 @@
             renderCalendarView();
             populateSettingsForm();
             setupEventListeners();
-            await syncFromSupabase();
+           await syncFromSupabase();
+startAutoSync();
+            
         });
 
         function setTodayLabel() {
@@ -3077,24 +3079,35 @@
             memoInput.value = '';
 
             // '공공' 일정은 Supabase calendar_events 테이블에도 저장
-            if (visibility === 'public') {
-                try {
-                    await fetch(`${SUPABASE_REST_URL}calendar_events`, {
-                        method: 'POST',
-                        headers: supabaseHeaders({ Prefer: 'return=minimal' }),
-                        body: JSON.stringify({
-                            id: newEv.id,
-                            date: newEv.date,
-                            title: newEv.title,
-                            memo: newEv.memo || '',
-                            visibility: 'public',
-                            author_id: authorId || null,
-                            author_name: authorName || null,
-                            author_nickname: authorDisplay,
-                        }),
-                    });
-                } catch (_) {}
+       if (visibility === 'public') {
+    try {
+        const res = await fetch(`${SUPABASE_REST_URL}calendar_events`, {
+            method: 'POST',
+            headers: supabaseHeaders({ Prefer: 'return=representation' }),
+            body: JSON.stringify({
+                date: newEv.date,
+                title: newEv.title,
+                memo: newEv.memo || '',
+                visibility: 'public',
+                author_id: authorId || null,
+                author_name: authorName || null,
+                author_nickname: authorDisplay,
+            }),
+        });
+        if (res.ok) {
+            const rows = await res.json();
+            if (Array.isArray(rows) && rows[0]?.id != null) {
+                newEv.id = String(rows[0].id);
+                saveCalendarLocal();
+                renderCalendarView();
             }
+        } else {
+            showToast('공공 일정 서버 저장에 실패했어요.', 'error');
+        }
+    } catch (_) {
+        showToast('공공 일정 서버 저장에 실패했어요.', 'error');
+    }
+}
 
             showToast(visibility === 'public' ? '공공 일정이 등록되었습니다!' : '나만 보기 일정이 추가되었습니다!');
         }
