@@ -1206,6 +1206,41 @@ startAutoSync();
             
         });
 
+       await syncFromSupabase();
+            startAutoSync();
+        });
+
+        const AUTO_SYNC_INTERVAL_MS = 15000;
+        let autoSyncTimerId = null;
+
+        function startAutoSync() {
+            stopAutoSync();
+            autoSyncTimerId = setInterval(() => {
+                const writing = !document.getElementById('write-modal')?.classList.contains('hidden');
+                const authOpen = !document.getElementById('auth-modal')?.classList.contains('hidden');
+                if (document.visibilityState === 'visible' && !writing && !authOpen) {
+                    syncFromSupabase();
+                }
+            }, AUTO_SYNC_INTERVAL_MS);
+        }
+
+        function stopAutoSync() {
+            if (autoSyncTimerId) {
+                clearInterval(autoSyncTimerId);
+                autoSyncTimerId = null;
+            }
+        }
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') {
+                syncFromSupabase();
+            }
+        });
+        window.addEventListener('focus', () => {
+            syncFromSupabase();
+        });
+
+    
         function setTodayLabel() {
             const now = new Date();
             const days = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
@@ -1481,7 +1516,6 @@ startAutoSync();
                     category: article.category,
                     title: article.title,
                     author: article.author,
-                    author_id: article.authorId || extractStudentIdFromText(article.author) || null,
                     content: article.content,
                     image_url: article.imageUrl && !article.imageUrl.startsWith('blob:') ? article.imageUrl : null,
                     pdf_url: article.pdfUrl && !article.pdfUrl.startsWith('blob:') ? article.pdfUrl : null,
