@@ -724,7 +724,7 @@
                 <button type="button" onclick="closeModal('write-modal')" class="p-1.5 rounded-lg text-stone-600 dark:text-stone-400 hover:bg-black/10 transition cursor-pointer">✕</button>
             </div>
 
-            <form id="write-form" onsubmit="handleSaveArticle(event)" class="p-6 space-y-4 max-h-[84vh] overflow-y-auto">
+  <form id="write-form" onsubmit="handleSaveArticle(event)" class="p-6 space-y-4 max-h-[84vh] overflow-y-auto">
                 <!-- 드래그 앤 드롭 업로드 영역 -->
                 <div>
                     <span class="block text-xs font-bold text-stone-700 dark:text-stone-300 mb-1.5">
@@ -765,38 +765,6 @@
                             </button>
                         </div>
                     </label>
-                </div>
-
-                        <input
-    type="file"
-    id="newspaper-file-input"
-    accept="application/pdf,image/*,.pdf,.png,.jpg,.jpeg,.webp"
-    onchange="handleFileSelected(event)"
-    class="hidden"
-/>
-                        <div id="drop-zone-placeholder" class="space-y-1">
-                            <p class="text-sm font-bold text-stone-800 dark:text-stone-200">
-                                여기에 <span class="text-rose-700 dark:text-rose-400 underline">.pdf</span> 또는 <span class="text-amber-700 dark:text-amber-300 underline">.png / .jpg / .webp</span> 파일을 끌어다 놓으세요
-                            </p>
-                            <p class="text-[11px] text-stone-500 dark:text-stone-400">
-                                클릭해서 파일 선택 가능 · PDF를 올리면 'PDF 원본판'으로 가판대에 진열됩니다
-                            </p>
-                        </div>
-
-                        <div id="attached-file-preview" class="hidden items-center justify-between gap-3 text-left bg-newsprint-fold dark:bg-stone-900 p-3 rounded-lg border border-stone-400/70 dark:border-stone-700">
-                            <div class="flex items-center gap-3 min-w-0">
-                                <img id="attached-img-thumb" src="" alt="첨부 이미지 미리보기" class="hidden w-12 h-12 rounded object-cover border border-stone-400 shrink-0" />
-                                <span id="attached-pdf-badge" class="hidden px-2.5 py-1.5 rounded bg-rose-700 text-white text-xs font-black shrink-0">PDF</span>
-                                <div class="min-w-0">
-                                    <p id="attached-file-name" class="text-xs sm:text-sm font-bold text-stone-900 dark:text-white truncate"></p>
-                                    <p id="attached-file-meta" class="text-[11px] text-stone-600 dark:text-stone-400"></p>
-                                </div>
-                            </div>
-                            <button type="button" onclick="event.stopPropagation(); clearAttachedFile();" class="px-2.5 py-1 rounded bg-rose-100 hover:bg-rose-200 text-rose-800 text-xs font-bold shrink-0 cursor-pointer">
-                                제거
-                            </button>
-                        </div>
-                    </div>
                 </div>
 
                 <!-- 호수, 카테고리, 작성자 -->
@@ -875,7 +843,6 @@
             </form>
         </div>
     </div>
-
     <!-- =====================================================================
          모달 3: 신문 열람 & '203 학급신문' 옆 '⋮' 메뉴 & PDF 한 장씩 크게 보기 뷰어
          ===================================================================== -->
