@@ -2059,7 +2059,7 @@ function requireLogin(actionText = '이 기능') {
             openMemberProfileModal(article.authorId || article.author, article.author);
         }
 
-        // =====================================================================
+      // =====================================================================
         // 9. 신문 가판대 렌더링
         // =====================================================================
         function getColumnsCount() {
@@ -2162,8 +2162,11 @@ function requireLogin(actionText = '이 기능') {
                     }
 
                     const badgeCls = CATEGORY_BADGE_STYLE[article.category] || 'bg-stone-800 text-white';
-           const photoSrc = article.imageUrl || article.image_url || '';
-                    const pdfSrc = article.pdfUrl || article.pdf_url || '';
+                    const photoSrc = (article.imageUrl || article.image_url || '').trim();
+                    const pdfSrc = (article.pdfUrl || article.pdf_url || '').trim();
+                    const isPdf = Boolean(pdfSrc);
+                    const isLiked = typeof likedIds !== 'undefined' && likedIds && likedIds.has(article.id);
+                    const commentCount = Array.isArray(article.comments) ? article.comments.length : 0;
 
                     let thumbHTML = '';
                     if (photoSrc) {
@@ -2171,9 +2174,9 @@ function requireLogin(actionText = '이 기능') {
                         <div class="h-28 rounded overflow-hidden border border-stone-400 bg-stone-950/5">
                             <img
                                 src="${escapeHTML(photoSrc)}"
-                                alt="${escapeHTML(article.title)}"
+                                alt="${escapeHTML(article.title || '신문 이미지')}"
                                 loading="lazy"
-                                onerror="this.replaceWith(Object.assign(document.createElement('div'), { className: 'h-full flex items-center justify-center px-2 text-[11px] font-bold text-rose-700 text-center', textContent: '사진 로드 실패' }))"
+                                onerror="this.parentElement.innerHTML='<div class=&quot;h-full flex items-center justify-center px-2 text-[11px] font-bold text-rose-700 text-center&quot;>사진 로드 실패</div>'"
                                 class="w-full h-full object-cover block"
                             />
                         </div>`;
@@ -2191,9 +2194,9 @@ function requireLogin(actionText = '이 기능') {
                     <div
                         role="button"
                         tabindex="0"
-                        onclick="openArticleDetail('${escapeHTML(article.id)}')"
-                        onkeydown="if(event.key==='Enter'||event.key===' ') { event.preventDefault(); openArticleDetail('${escapeHTML(article.id)}'); }"
-                        aria-label="${escapeHTML(article.issue)} ${escapeHTML(article.title)} 열기"
+                        onclick="openArticleDetail('${escapeHTML(String(article.id))}')"
+                        onkeydown="if(event.key==='Enter'||event.key===' ') { event.preventDefault(); openArticleDetail('${escapeHTML(String(article.id))}'); }"
+                        aria-label="${escapeHTML(article.issue || '')} ${escapeHTML(article.title || '')} 열기"
                         class="newspaper-slot-item cursor-pointer relative bg-newsprint-light text-newsprint-ink border-x border-t border-stone-400 rounded-t-2xs pt-2.5 px-3 sm:px-4 pb-10 flex flex-col justify-between select-none"
                     >
                         <div class="newspaper-fold-crease pointer-events-none absolute inset-x-0 top-[54%] h-4 z-10"></div>
@@ -2201,7 +2204,7 @@ function requireLogin(actionText = '이 기능') {
                         <div>
                             <div class="flex items-center justify-between gap-1 pb-1.5 border-b-2 border-stone-900">
                                 <span class="px-1.5 py-0.5 text-[10px] font-black rounded-2xs ${badgeCls}">
-                                    ${escapeHTML(article.issue)} · ${escapeHTML(article.category)}
+                                    ${escapeHTML(article.issue || '제1호')} · ${escapeHTML(article.category || '학교생활')}
                                 </span>
                                 ${isPdf ? `<span class="px-1.5 py-0.5 text-[10px] font-black rounded-2xs bg-rose-700 text-white">PDF 원본판</span>` : `<span class="text-[10px] font-bold text-stone-600">${escapeHTML(article.date || '')}</span>`}
                             </div>
@@ -2211,7 +2214,7 @@ function requireLogin(actionText = '이 기능') {
                             </div>
 
                             <h3 class="mt-2 font-serif text-sm sm:text-base font-black leading-snug text-stone-950 line-clamp-2">
-                                ${escapeHTML(article.title)}
+                                ${escapeHTML(article.title || '제목 없음')}
                             </h3>
 
                             <div class="mt-2">
@@ -2220,7 +2223,7 @@ function requireLogin(actionText = '이 기능') {
                         </div>
 
                         <div class="mt-2.5 pt-1.5 border-t border-stone-300 flex items-center justify-between text-[10px] font-semibold text-stone-600">
-                            <span class="truncate max-w-[100px]">${escapeHTML(article.author)}</span>
+                            <span class="truncate max-w-[100px]">${escapeHTML(article.author || '')}</span>
                             <div class="flex items-center gap-2">
                                 <span class="${isLiked ? 'text-rose-600 font-bold' : ''}">♥ ${article.likes || 0}</span>
                                 <span>💬 ${commentCount}</span>
@@ -2262,6 +2265,7 @@ function requireLogin(actionText = '이 기능') {
             </svg>`;
         }
 
+        
         // =====================================================================
         // 10. 신문 작성 / 수정 & 드래그 앤 드롭 파일 업로드
         // =====================================================================
