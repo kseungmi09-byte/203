@@ -732,16 +732,16 @@
                     </label>
                     <div
                         id="file-drop-zone"
-                        onclick="triggerFilePicker()"
+                       onclick="triggerFilePicker(event)"
                         class="border-2 border-dashed border-stone-500 dark:border-stone-600 hover:border-amber-500 dark:hover:border-amber-400 bg-white/75 dark:bg-stone-800/60 rounded-xl p-4 text-center cursor-pointer transition"
                     >
                         <input
-                            type="file"
-                            id="newspaper-file-input"
-                            accept=".pdf,.png,.jpg,.jpeg,.webp,application/pdf,image/png,image/jpeg,image/webp"
-                            onchange="handleFileSelected(event)"
-                            class="hidden"
-                        />
+    type="file"
+    id="newspaper-file-input"
+    accept="application/pdf,image/*,.pdf,.png,.jpg,.jpeg,.webp"
+    onchange="handleFileSelected(event)"
+    class="hidden"
+/>
                         <div id="drop-zone-placeholder" class="space-y-1">
                             <p class="text-sm font-bold text-stone-800 dark:text-stone-200">
                                 여기에 <span class="text-rose-700 dark:text-rose-400 underline">.pdf</span> 또는 <span class="text-amber-700 dark:text-amber-300 underline">.png / .jpg / .webp</span> 파일을 끌어다 놓으세요
@@ -2297,6 +2297,19 @@ function openWriteModal(editArticle = null) {
     openModal('write-modal');
 }
 
+        function triggerFilePicker(event) {
+    if (event) event.stopPropagation();
+    const input = document.getElementById('newspaper-file-input');
+    if (!input) return;
+    input.value = '';
+    if (typeof input.showPicker === 'function') {
+        try {
+            input.showPicker();
+            return;
+        } catch (_) {}
+    }
+    input.click();
+}
         function handleFileSelected(e) {
             const file = e.target.files && e.target.files[0];
             if (file) processUploadedFile(file);
