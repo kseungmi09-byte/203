@@ -727,14 +727,46 @@
             <form id="write-form" onsubmit="handleSaveArticle(event)" class="p-6 space-y-4 max-h-[84vh] overflow-y-auto">
                 <!-- 드래그 앤 드롭 업로드 영역 -->
                 <div>
-                    <label class="block text-xs font-bold text-stone-700 dark:text-stone-300 mb-1.5">
+                    <span class="block text-xs font-bold text-stone-700 dark:text-stone-300 mb-1.5">
                         신문 파일 끌어다 놓기 (PDF 원본 또는 사진/이미지)
-                    </label>
-                    <div
+                    </span>
+                    <label
+                        for="newspaper-file-input"
                         id="file-drop-zone"
-                       onclick="triggerFilePicker(event)"
-                        class="border-2 border-dashed border-stone-500 dark:border-stone-600 hover:border-amber-500 dark:hover:border-amber-400 bg-white/75 dark:bg-stone-800/60 rounded-xl p-4 text-center cursor-pointer transition"
+                        class="block border-2 border-dashed border-stone-500 dark:border-stone-600 hover:border-amber-500 dark:hover:border-amber-400 bg-white/75 dark:bg-stone-800/60 rounded-xl p-4 text-center cursor-pointer transition"
                     >
+                        <input
+                            type="file"
+                            id="newspaper-file-input"
+                            accept="image/*,application/pdf,.pdf,.png,.jpg,.jpeg,.webp"
+                            onchange="handleFileSelected(event)"
+                            class="sr-only"
+                        />
+                        <div id="drop-zone-placeholder" class="space-y-1">
+                            <p class="text-sm font-bold text-stone-800 dark:text-stone-200">
+                                여기를 눌러 <span class="text-amber-700 dark:text-amber-300 underline">갤러리 사진</span> 또는 <span class="text-rose-700 dark:text-rose-400 underline">파일 앱 PDF</span> 선택
+                            </p>
+                            <p class="text-[11px] text-stone-500 dark:text-stone-400">
+                                PC에서는 끌어다 놓기도 가능 · 캡처 이미지나 PDF 원본판 첨부
+                            </p>
+                        </div>
+
+                        <div id="attached-file-preview" class="hidden items-center justify-between gap-3 text-left bg-newsprint-fold dark:bg-stone-900 p-3 rounded-lg border border-stone-400/70 dark:border-stone-700">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <img id="attached-img-thumb" src="" alt="첨부 이미지 미리보기" class="hidden w-12 h-12 rounded object-cover border border-stone-400 shrink-0" />
+                                <span id="attached-pdf-badge" class="hidden px-2.5 py-1.5 rounded bg-rose-700 text-white text-xs font-black shrink-0">PDF</span>
+                                <div class="min-w-0">
+                                    <p id="attached-file-name" class="text-xs sm:text-sm font-bold text-stone-900 dark:text-white truncate"></p>
+                                    <p id="attached-file-meta" class="text-[11px] text-stone-600 dark:text-stone-400"></p>
+                                </div>
+                            </div>
+                            <button type="button" onclick="event.preventDefault(); event.stopPropagation(); clearAttachedFile();" class="px-2.5 py-1 rounded bg-rose-100 hover:bg-rose-200 text-rose-800 text-xs font-bold shrink-0 cursor-pointer">
+                                제거
+                            </button>
+                        </div>
+                    </label>
+                </div>
+
                         <input
     type="file"
     id="newspaper-file-input"
