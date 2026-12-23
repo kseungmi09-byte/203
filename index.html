@@ -2162,25 +2162,27 @@ function requireLogin(actionText = '이 기능') {
                     }
 
                     const badgeCls = CATEGORY_BADGE_STYLE[article.category] || 'bg-stone-800 text-white';
-                    const isPdf = Boolean(article.pdfUrl);
-                    const isLiked = likedIds.has(article.id);
-                    const commentCount = Array.isArray(article.comments) ? article.comments.length : 0;
+           const photoSrc = article.imageUrl || article.image_url || '';
+                    const pdfSrc = article.pdfUrl || article.pdf_url || '';
 
                     let thumbHTML = '';
-                    if (isPdf) {
+                    if (photoSrc) {
+                        thumbHTML = `
+                        <div class="h-28 rounded overflow-hidden border border-stone-400 bg-stone-950/5">
+                            <img
+                                src="${escapeHTML(photoSrc)}"
+                                alt="${escapeHTML(article.title)}"
+                                loading="lazy"
+                                onerror="this.replaceWith(Object.assign(document.createElement('div'), { className: 'h-full flex items-center justify-center px-2 text-[11px] font-bold text-rose-700 text-center', textContent: '사진 로드 실패' }))"
+                                class="w-full h-full object-cover block"
+                            />
+                        </div>`;
+                    } else if (pdfSrc) {
                         thumbHTML = `
                         <div class="h-24 rounded border border-rose-700/40 bg-rose-950/10 flex flex-col items-center justify-center px-2 text-center">
                             <span class="px-2 py-0.5 rounded bg-rose-700 text-white text-[10px] font-black mb-1">PDF 원본판</span>
                             <span class="text-[11px] font-serif font-bold text-stone-800 line-clamp-1">${escapeHTML(article.pdfName || '학급신문.pdf')}</span>
                         </div>`;
-                    } else if (article.imageUrl) {
-                        thumbHTML = `
-                        <img
-                            src="${escapeHTML(article.imageUrl)}"
-                            alt="${escapeHTML(article.title)}"
-                            onerror="this.style.display='none'"
-                            class="w-full h-24 object-cover rounded border border-stone-400"
-                        />`;
                     } else {
                         thumbHTML = getMiniIllustrationSVG(article.illustration);
                     }
