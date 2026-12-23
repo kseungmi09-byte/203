@@ -2726,7 +2726,7 @@ renderRack();
 showToast('게시물이 삭제되었습니다.');
         }
 
-        async function openArticleDetail(articleId) {
+ async function openArticleDetail(articleId) {
             closeArticleMoreMenu();
             const article = articles.find((a) => String(a.id) === String(articleId));
             if (!article) return;
@@ -2744,7 +2744,6 @@ showToast('게시물이 삭제되었습니다.');
             document.getElementById('detail-author-btn').textContent = article.author || '';
             document.getElementById('detail-views').textContent = article.views;
 
-            
             const isPdf = Boolean(article.pdfUrl);
             const pdfPill = document.getElementById('detail-pdf-pill');
             const pdfNewTab = document.getElementById('detail-pdf-newtab');
@@ -2772,7 +2771,7 @@ showToast('게시물이 삭제되었습니다.');
             }
 
             const mediaBox = document.getElementById('detail-media-box');
-const detailPhotoSrc = article.imageUrl || article.image_url || '';
+            const detailPhotoSrc = article.imageUrl || article.image_url || '';
             if (detailPhotoSrc) {
                 mediaBox.classList.remove('hidden');
                 mediaBox.innerHTML = `
@@ -2784,7 +2783,7 @@ const detailPhotoSrc = article.imageUrl || article.image_url || '';
                     />`;
             } else if (!isPdf) {
                 mediaBox.classList.remove('hidden');
-                mediaBox.innerHTML = getMiniIllustrationSVG();
+                mediaBox.innerHTML = getMiniIllustrationSVG(article.illustration);
             } else {
                 mediaBox.classList.add('hidden');
                 mediaBox.innerHTML = '';
@@ -2835,7 +2834,7 @@ const detailPhotoSrc = article.imageUrl || article.image_url || '';
                 if (stage) stage.innerHTML = '';
                 return;
             }
-
+        }
             try {
                 const loadingTask = window.pdfjsLib.getDocument({ url: pdfUrl, withCredentials: false });
                 pdfDocInstance = await loadingTask.promise;
